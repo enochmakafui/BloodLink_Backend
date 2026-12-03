@@ -87,6 +87,7 @@ def request_detail(request_id):
             "phone": r.donor.phone,
             "blood_type": r.donor.blood_type,
             "city": r.donor.city,
+            "area": r.donor.area,
             "accepted_at": r.created_at.isoformat(),
         }
         for r in req.responses if r.status == "accepted"

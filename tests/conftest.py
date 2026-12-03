@@ -53,10 +53,10 @@ def make_donor(client):
 
 @pytest.fixture()
 def make_hospital(client):
-    def _make(email="hosp@test.com", city="Accra", region="Greater Accra", name="Korle Bu"):
+    def _make(email="hosp@test.com", city="Accra", region="Greater Accra", name="Korle Bu", **extra):
         r = client.post("/api/auth/register/hospital", json={
             "email": email, "password": "password123", "name": name, "phone": "0302000000",
-            "city": city, "region": region, "address": "Guggisberg Ave"})
+            "city": city, "region": region, "address": "Guggisberg Ave", **extra})
         assert r.status_code == 201, r.get_json()
         verify_user(email)
         return auth(login(client, email))

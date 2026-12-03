@@ -1,8 +1,9 @@
 from flask import Blueprint, g, jsonify, request
-from sqlalchemy import case, func
+from sqlalchemy import func
 
 from .. import exports
 from ..extensions import db
+from ..locations import closeness
 from ..models import BloodRequest, DonorResponse, HospitalProfile
 from ..utils import (DONOR_COMPATIBILITY, RESPONSE_STATUSES, URGENCY_RANK, ApiError, clean_str,
                      donor_matches_request, json_body, notify, role_required, valid_bool,
@@ -34,10 +35,15 @@ def update_me():
     # Only these fields are editable (blood type and name are fixed in the MVP)
     if "phone" in data:
         donor.phone = valid_phone(data)
+    old_place = (donor.region, donor.city)
     if "city" in data:
         donor.city = clean_str(data, "city", max_len=80)
     if "region" in data:
         donor.region = clean_str(data, "region", max_len=80)
+    if "area" in data:
+        donor.area = clean_str(data, "area", required=False, max_len=80)
+    elif old_place != (donor.region, donor.city):
+        donor.area = None  # the old area belongs to the old town
     if "gps_address" in data:
         donor.gps_address = clean_str(data, "gps_address", required=False, max_len=30)
     if "is_available" in data:
@@ -55,9 +61,6 @@ def matching_requests():
     if not donor.is_available:
         return jsonify([])
 
-    city_match = case((func.lower(HospitalProfile.city) == donor.city.strip().lower(), 0), else_=1)
-    urgency_order = case(*[(BloodRequest.urgency == k, v) for k, v in URGENCY_RANK.items()], else_=9)
-
     rows = (
         BloodRequest.query.join(HospitalProfile)
         .filter(
@@ -65,10 +68,15 @@ def matching_requests():
             BloodRequest.blood_type.in_(DONOR_COMPATIBILITY[donor.blood_type]),
             func.lower(HospitalProfile.region) == donor.region.strip().lower(),
         )
-        # city match first, then critical -> normal, then newest
-        .order_by(city_match, urgency_order, BloodRequest.created_at.desc(), BloodRequest.id.desc())
+        .order_by(BloodRequest.created_at.desc(), BloodRequest.id.desc())
         .all()
     )
+    here = (donor.region, donor.city, donor.area)
+    # nearest in the location tree first, then critical -> normal; the stable sort keeps newest first
+    rows.sort(key=lambda r: (
+        -closeness(here, (r.hospital.region, r.hospital.city, r.hospital.area)),
+        URGENCY_RANK.get(r.urgency, 9),
+    ))
     responses = {r.request_id: r.status for r in DonorResponse.query.filter_by(donor_id=donor.id)}
     out = []
     for req in rows:

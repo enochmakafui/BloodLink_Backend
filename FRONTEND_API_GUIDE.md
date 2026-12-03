@@ -57,6 +57,13 @@ Results are sorted: same **city** first, then `critical → urgent → normal`, 
 
 ---
 
+### Locations
+`GET /api/locations` (public) returns the tree `{name, level, children}`: Ghana → region → city/town → area.
+Donor and hospital profiles accept an optional `area` (max 80). Custom towns and areas are allowed.
+Donor request lists sort same area, then same city, then same region.
+
+---
+
 ## 2. Error handling
 
 Every error is JSON: `{"error": "<human readable message>"}`. There are no per-field error maps –
