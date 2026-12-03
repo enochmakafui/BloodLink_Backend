@@ -23,10 +23,15 @@ def update_me():
         hospital.name = clean_str(data, "name", max_len=160)
     if "phone" in data:
         hospital.phone = valid_phone(data)
+    old_place = (hospital.region, hospital.city)
     if "city" in data:
         hospital.city = clean_str(data, "city", max_len=80)
     if "region" in data:
         hospital.region = clean_str(data, "region", max_len=80)
+    if "area" in data:
+        hospital.area = clean_str(data, "area", required=False, max_len=80)
+    elif old_place != (hospital.region, hospital.city):
+        hospital.area = None  # the old area belongs to the old town
     if "address" in data:
         hospital.address = clean_str(data, "address")
     if "gps_address" in data:

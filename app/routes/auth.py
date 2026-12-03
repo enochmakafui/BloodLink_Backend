@@ -56,6 +56,7 @@ def _donor_profile(data):
         blood_type=valid_choice(data, "blood_type", BLOOD_TYPES, upper=True),
         city=clean_str(data, "city", max_len=80),
         region=clean_str(data, "region", max_len=80),
+        area=clean_str(data, "area", required=False, max_len=80),
         gps_address=clean_str(data, "gps_address", required=False, max_len=30),
     )
 
@@ -67,6 +68,7 @@ def _hospital_profile(data):
         city=clean_str(data, "city", max_len=80),
         region=clean_str(data, "region", max_len=80),
         address=clean_str(data, "address"),
+        area=clean_str(data, "area", required=False, max_len=80),
         gps_address=clean_str(data, "gps_address", required=False, max_len=30),
     )
 

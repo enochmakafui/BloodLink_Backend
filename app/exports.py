@@ -143,6 +143,7 @@ def donor_form_pdf(donor):
         ("Phone", donor.phone),
         ("Blood type", donor.blood_type),
         ("City", donor.city),
+        ("Area", donor.area or "-"),
         ("Region", donor.region),
         ("GPS address", donor.gps_address or "-"),
         ("Currently available to donate", "Yes" if donor.is_available else "No"),

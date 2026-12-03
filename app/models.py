@@ -66,6 +66,7 @@ class DonorProfile(db.Model):
     blood_type = db.Column(db.String(3), nullable=False, index=True)
     city = db.Column(db.String(80), nullable=False)
     region = db.Column(db.String(80), nullable=False, index=True)
+    area = db.Column(db.String(80))
     gps_address = db.Column(db.String(30))
     is_available = db.Column(db.Boolean, nullable=False, default=True)
     last_donation_date = db.Column(db.Date)
@@ -82,6 +83,7 @@ class DonorProfile(db.Model):
             "blood_type": self.blood_type,
             "city": self.city,
             "region": self.region,
+            "area": self.area,
             "gps_address": self.gps_address,
             "is_available": self.is_available,
             "last_donation_date": iso(self.last_donation_date),
@@ -98,6 +100,7 @@ class HospitalProfile(db.Model):
     phone = db.Column(db.String(20), nullable=False)
     city = db.Column(db.String(80), nullable=False)
     region = db.Column(db.String(80), nullable=False, index=True)
+    area = db.Column(db.String(80))
     address = db.Column(db.String(255), nullable=False)
     gps_address = db.Column(db.String(30))
     is_verified = db.Column(db.Boolean, nullable=False, default=False)
@@ -114,6 +117,7 @@ class HospitalProfile(db.Model):
             "phone": self.phone,
             "city": self.city,
             "region": self.region,
+            "area": self.area,
             "address": self.address,
             "gps_address": self.gps_address,
             "is_verified": self.is_verified,
@@ -145,6 +149,7 @@ class BloodRequest(db.Model):
             "hospital_name": h.name,
             "hospital_city": h.city,
             "hospital_region": h.region,
+            "hospital_area": h.area,
             "hospital_address": h.address,
             "hospital_verified": h.is_verified,
             "blood_type": self.blood_type,

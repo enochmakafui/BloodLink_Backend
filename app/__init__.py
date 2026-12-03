@@ -20,10 +20,12 @@ def create_app(config_class=Config):
     from .routes.auth import bp as auth_bp
     from .routes.donors import bp as donors_bp
     from .routes.hospitals import bp as hospitals_bp
+    from .routes.locations import bp as locations_bp
     from .routes.notifications import bp as notifications_bp
     from .routes.requests import bp as requests_bp
 
-    for bp in (auth_bp, donors_bp, hospitals_bp, requests_bp, notifications_bp, admin_bp):
+    for bp in (auth_bp, donors_bp, hospitals_bp, requests_bp, notifications_bp, admin_bp,
+               locations_bp):
         app.register_blueprint(bp)
 
     @app.get("/api/health")
