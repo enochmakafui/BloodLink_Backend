@@ -8,7 +8,8 @@ from ..models import DonorProfile, HospitalProfile, User
 from ..google_auth import verify_google_token
 from ..otp import RESET_PASSWORD, VERIFY_EMAIL, check_otp, issue_otp
 from ..utils import (BLOOD_TYPES, ApiError, clean_str, json_body, login_required,
-                     valid_choice, valid_email, valid_password, valid_phone)
+                     valid_choice, valid_city, valid_email, valid_password, valid_phone,
+                     valid_region)
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -50,23 +51,25 @@ def _user_by_email(data):
 
 
 def _donor_profile(data):
+    region = valid_region(data)
     return DonorProfile(
         full_name=clean_str(data, "full_name", max_len=120),
         phone=valid_phone(data),
         blood_type=valid_choice(data, "blood_type", BLOOD_TYPES, upper=True),
-        city=clean_str(data, "city", max_len=80),
-        region=clean_str(data, "region", max_len=80),
+        city=valid_city(data, region),
+        region=region,
         area=clean_str(data, "area", required=False, max_len=80),
         gps_address=clean_str(data, "gps_address", required=False, max_len=30),
     )
 
 
 def _hospital_profile(data):
+    region = valid_region(data)
     return HospitalProfile(
         name=clean_str(data, "name", max_len=160),
         phone=valid_phone(data),
-        city=clean_str(data, "city", max_len=80),
-        region=clean_str(data, "region", max_len=80),
+        city=valid_city(data, region),
+        region=region,
         address=clean_str(data, "address"),
         area=clean_str(data, "area", required=False, max_len=80),
         gps_address=clean_str(data, "gps_address", required=False, max_len=30),

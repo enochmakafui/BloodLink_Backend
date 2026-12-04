@@ -6,6 +6,7 @@ from flask import g
 from flask_jwt_extended import get_jwt, get_jwt_identity, verify_jwt_in_request
 
 from .extensions import db
+from .locations import TREE
 
 BLOOD_TYPES = ("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")
 URGENCIES = ("critical", "urgent", "normal")
@@ -129,6 +130,25 @@ def valid_phone(data, key="phone"):
     if not (PHONE_LOCAL_RE.match(phone) or PHONE_INTL_RE.match(phone)):
         raise ApiError("Phone must be a Ghana number: 0XXXXXXXXX or +233XXXXXXXXX")
     return phone
+
+
+def valid_region(data):
+    """A Ghana region, returned in its official spelling. A trailing "Region" is ignored."""
+    value = clean_str(data, "region", max_len=80)
+    node = TREE.child(re.sub(r"\s+region$", "", value, flags=re.IGNORECASE))
+    if node is None:
+        raise ApiError("'region' must be one of Ghana's 16 regions (see GET /api/locations)")
+    return node.name
+
+
+def valid_city(data, region):
+    """A city/town listed under `region`, returned in its listed spelling."""
+    value = clean_str(data, "city", max_len=80)
+    parent = TREE.child(region)
+    node = parent.child(value) if parent else None
+    if node is None:
+        raise ApiError(f"'city' must be a listed city/town in the {region} region (see GET /api/locations)")
+    return node.name
 
 
 def valid_choice(data, key, choices, upper=False, lower=False):

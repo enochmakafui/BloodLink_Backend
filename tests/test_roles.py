@@ -15,7 +15,7 @@ def test_hospital_cannot_use_donor_or_admin_routes(client, make_hospital):
 
 def test_admin_endpoints(client, make_donor, make_hospital, admin_headers):
     make_donor("d1@test.com", blood_type="O+")
-    make_donor("d2@test.com", blood_type="A+", region="Ashanti")
+    make_donor("d2@test.com", blood_type="A+", region="Ashanti", city="Kumasi")
     make_hospital()
     assert len(client.get("/api/admin/donors", headers=admin_headers).get_json()) == 2
     assert len(client.get("/api/admin/donors?blood_type=A%2B", headers=admin_headers).get_json()) == 1

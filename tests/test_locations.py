@@ -33,3 +33,22 @@ def test_nearest_area_sorts_first_and_area_clears(client, make_donor, make_hospi
     assert [r["id"] for r in rows] == ids
     r = client.put("/api/donors/me", headers=donor, json={"city": "Tema"})
     assert r.get_json()["area"] is None
+
+
+def test_region_and_city_must_be_in_ghana(client, make_donor):
+    body = {"email": "x@test.com", "password": "password123", "full_name": "Ama", "phone": "0241234567",
+            "blood_type": "O+", "region": "Lagos", "city": "Ikeja"}
+    assert client.post("/api/auth/register/donor", json=body).status_code == 400
+    body.update(region="Ashanti", city="Tamale")  # real town, wrong region
+    assert client.post("/api/auth/register/donor", json=body).status_code == 400
+    donor = make_donor(region="greater accra region", city=" tema ")
+    me = client.get("/api/donors/me", headers=donor).get_json()
+    assert (me["region"], me["city"]) == ("Greater Accra", "Tema")
+    assert client.put("/api/donors/me", headers=donor, json={"region": "Ashanti"}).status_code == 400
+    r = client.put("/api/donors/me", headers=donor, json={"region": "Ashanti", "city": "kumasi"})
+    assert r.get_json()["city"] == "Kumasi"
+
+
+def test_hospital_update_is_validated(client, make_hospital):
+    h = make_hospital()
+    assert client.put("/api/hospitals/me", headers=h, json={"city": "London"}).status_code == 400
