@@ -32,10 +32,8 @@ A donor sees an `open` request only if **all** are true:
 
 Results are sorted: same **city** first, then `critical → urgent → normal`, then newest.
 
-> **Important for the UI:** `region` and `city` are free text on the backend, so a typo means no match.
-> Use a **fixed dropdown of Ghana's 16 regions** for `region` in both signup forms (same spelling everywhere):
-> Greater Accra, Ashanti, Western, Western North, Central, Eastern, Volta, Oti, Northern, Savannah,
-> North East, Upper East, Upper West, Bono, Bono East, Ahafo.
+> **Important for the UI:** `region` and `city` are validated. Build both as dropdowns from
+> `GET /api/locations` (the city list depends on the chosen region).
 
 ### Enumerations
 | Field | Allowed values |
@@ -59,7 +57,9 @@ Results are sorted: same **city** first, then `critical → urgent → normal`, 
 
 ### Locations
 `GET /api/locations` (public) returns the tree `{name, level, children}`: Ghana → region → city/town → area.
-Donor and hospital profiles accept an optional `area` (max 80). Custom towns and areas are allowed.
+Donor and hospital profiles accept an optional `area` (max 80). `region` must be one of Ghana's 16 regions and `city` a listed town in that region, otherwise
+the API returns 400. This applies to sign-up (including Google) and profile updates; send `region` and
+`city` together when changing region. Custom areas are allowed.
 Donor request lists sort same area, then same city, then same region.
 
 ---

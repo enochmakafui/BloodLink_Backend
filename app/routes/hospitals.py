@@ -3,7 +3,7 @@ from sqlalchemy import func
 
 from ..extensions import db
 from ..models import BloodRequest, DonorResponse
-from ..utils import BLOOD_TYPES, clean_str, json_body, role_required, valid_phone
+from ..utils import BLOOD_TYPES, clean_str, json_body, role_required, valid_city, valid_phone, valid_region
 
 bp = Blueprint("hospitals", __name__, url_prefix="/api/hospitals")
 
@@ -24,10 +24,11 @@ def update_me():
     if "phone" in data:
         hospital.phone = valid_phone(data)
     old_place = (hospital.region, hospital.city)
-    if "city" in data:
-        hospital.city = clean_str(data, "city", max_len=80)
-    if "region" in data:
-        hospital.region = clean_str(data, "region", max_len=80)
+    if "region" in data or "city" in data:
+        # validated as a pair, so the town always belongs to the region
+        region = valid_region({"region": data.get("region", hospital.region)})
+        hospital.city = valid_city({"city": data.get("city", hospital.city)}, region)
+        hospital.region = region
     if "area" in data:
         hospital.area = clean_str(data, "area", required=False, max_len=80)
     elif old_place != (hospital.region, hospital.city):

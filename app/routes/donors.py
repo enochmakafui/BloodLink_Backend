@@ -7,7 +7,7 @@ from ..locations import closeness
 from ..models import BloodRequest, DonorResponse, HospitalProfile
 from ..utils import (DONOR_COMPATIBILITY, RESPONSE_STATUSES, URGENCY_RANK, ApiError, clean_str,
                      donor_matches_request, json_body, notify, role_required, valid_bool,
-                     valid_choice, valid_date, valid_phone)
+                     valid_choice, valid_city, valid_date, valid_phone, valid_region)
 
 bp = Blueprint("donors", __name__, url_prefix="/api/donors")
 
@@ -36,10 +36,11 @@ def update_me():
     if "phone" in data:
         donor.phone = valid_phone(data)
     old_place = (donor.region, donor.city)
-    if "city" in data:
-        donor.city = clean_str(data, "city", max_len=80)
-    if "region" in data:
-        donor.region = clean_str(data, "region", max_len=80)
+    if "region" in data or "city" in data:
+        # validated as a pair, so the town always belongs to the region
+        region = valid_region({"region": data.get("region", donor.region)})
+        donor.city = valid_city({"city": data.get("city", donor.city)}, region)
+        donor.region = region
     if "area" in data:
         donor.area = clean_str(data, "area", required=False, max_len=80)
     elif old_place != (donor.region, donor.city):
